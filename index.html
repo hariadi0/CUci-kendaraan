@@ -1,51 +1,523 @@
 indek.html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Aplikasi Cuci Kendaraan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; padding: 20px; color: #333; }
+  .container { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow: hidden; }
+  header { background: linear-gradient(135deg, #0072ff, #00c6ff); color: #fff; padding: 25px; text-align: center; }
+  header h1 { font-size: 28px; margin-bottom: 5px; }
+  header p { opacity: 0.9; font-size: 14px; }
+  nav { display: flex; background: #f0f4f8; border-bottom: 2px solid #e1e8ed; overflow-x: auto; }
+  nav button { flex: 1; padding: 15px 10px; border: none; background: transparent; cursor: pointer; font-size: 14px; font-weight: 600; color: #555; transition: 0.3s; white-space: nowrap; }
+  nav button:hover { background: #e1e8ed; }
+  nav button.active { background: #0072ff; color: #fff; }
+  .content { padding: 25px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  h2 { color: #1e3c72; margin-bottom: 15px; font-size: 20px; }
+  .card { background: #f8fafc; border: 1px solid #e1e8ed; border-radius: 10px; padding: 20px; margin-bottom: 15px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; }
+  input:focus, select:focus { outline: none; border-color: #0072ff; }
+  button.btn { padding: 10px 20px; background: #0072ff; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+  button.btn:hover { background: #0056c7; }
+  button.btn-danger { background: #e53e3e; }
+  button.btn-danger:hover { background: #c53030; }
+  button.btn-success { background: #38a169; }
+  button.btn-success:hover { background: #2f855a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  th { background: #1e3c72; color: #fff; padding: 12px 10px; text-align: left; font-size: 13px; }
+  td { padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; }
+  tr:hover { background: #f7fafc; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+  .stat-box { background: linear-gradient(135deg, #0072ff, #00c6ff); color: #fff; padding: 20px; border-radius: 10px; text-align: center; }
+  .stat-box.green { background: linear-gradient(135deg, #38a169, #48bb78); }
+  .stat-box.orange { background: linear-gradient(135deg, #dd6b20, #ed8936); }
+  .stat-box.purple { background: linear-gradient(135deg, #805ad5, #9f7aea); }
+  .stat-box h3 { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
+  .stat-box .value { font-size: 24px; font-weight: bold; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-hadir { background: #c6f6d5; color: #22543d; }
+  .badge-alpha { background: #fed7d7; color: #742a2a; }
+  .delete-btn { background: #e53e3e; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+  .delete-btn:hover { background: #c53030; }
+  .empty { text-align: center; padding: 30px; color: #999; font-style: italic; }
+  .info { background: #ebf8ff; border-left: 4px solid #0072ff; padding: 10px 15px; margin-bottom: 15px; border-radius: 4px; font-size: 13px; color: #2c5282; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🚗 Aplikasi Cuci Kendaraan</h1>
+    <p>Sistem Manajemen Pendapatan, Absensi & Gaji Karyawan</p>
+  </header>
+  <nav>
+    <button class="active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+    <button onclick="showTab('transaksi', this)">💰 Transaksi</button>
+    <button onclick="showTab('karyawan', this)">👥 Karyawan</button>
+    <button onclick="showTab('absensi', this)">📅 Absensi</button>
+    <button onclick="showTab('gaji', this)">💵 Gaji</button>
+    <button onclick="showTab('laporan', this)">📈 Laporan</button>
+  </nav>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="tab active">
+      <h2>Dashboard Hari Ini</h2>
+      <div class="stats" id="statsHariIni"></div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Transaksi Terakhir</h3>
+        <div id="transaksiTerakhir"></div>
+      </div>
+    </div>
+
+    <!-- TRANSAKSI -->
+    <div id="transaksi" class="tab">
+      <h2>Input Transaksi Cuci</h2>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Tanggal</label>
+            <input type="date" id="trxTanggal">
+          </div>
+          <div>
+            <label>Tipe Kendaraan</label>
+            <select id="trxTipe">
+              <option value="Motor">Motor</option>
+              <option value="Mobil">Mobil</option>
+              <option value="Truk">Truk</option>
+            </select>
+          </div>
+          <div>
+            <label>Harga (Rp)</label>
+            <input type="number" id="trxHarga" placeholder="15000">
+          </div>
+          <div>
+            <label>Karyawan yang Mengerjakan</label>
+            <select id="trxKaryawan"></select>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="tambahTransaksi()">+ Tambah Transaksi</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Daftar Transaksi</h3>
+        <div style="margin-bottom:10px;">
+          <label>Filter Tanggal: <input type="date" id="filterTrx" onchange="renderTransaksi()"></label>
+        </div>
+        <div id="listTransaksi"></div>
+      </div>
+    </div>
+
+    <!-- KARYAWAN -->
+    <div id="karyawan" class="tab">
+      <h2>Data Karyawan</h2>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Nama Karyawan</label>
+            <input type="text" id="karyawanNama" placeholder="Nama lengkap">
+          </div>
+          <div>
+            <label>Jabatan</label>
+            <input type="text" id="karyawanJabatan" placeholder="Contoh: Pencuci">
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="tambahKaryawan()">+ Tambah Karyawan</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Daftar Karyawan</h3>
+        <div id="listKaryawan"></div>
+      </div>
+    </div>
+
+    <!-- ABSENSI -->
+    <div id="absensi" class="tab">
+      <h2>Absensi Karyawan</h2>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Tanggal</label>
+            <input type="date" id="absenTanggal">
+          </div>
+          <div>
+            <label>Karyawan</label>
+            <select id="absenKaryawan"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="absenStatus">
+              <option value="Hadir">Hadir</option>
+              <option value="Alpha">Alpha</option>
+              <option value="Izin">Izin</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="tambahAbsensi()">+ Simpan Absensi</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Riwayat Absensi</h3>
+        <div style="margin-bottom:10px;">
+          <label>Filter Tanggal: <input type="date" id="filterAbsen" onchange="renderAbsensi()"></label>
+        </div>
+        <div id="listAbsensi"></div>
+      </div>
+    </div>
+
+    <!-- GAJI -->
+    <div id="gaji" class="tab">
+      <h2>Perhitungan Gaji Karyawan</h2>
+      <div class="info">💡 Gaji dihitung <b>40% dari harga per unit</b> kendaraan yang dicuci oleh masing-masing karyawan.</div>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Dari Tanggal</label>
+            <input type="date" id="gajiDari">
+          </div>
+          <div>
+            <label>Sampai Tanggal</label>
+            <input type="date" id="gajiSampai">
+          </div>
+        </div>
+        <button class="btn" onclick="hitungGaji()">🧮 Hitung Gaji</button>
+      </div>
+      <div id="hasilGaji"></div>
+    </div>
+
+    <!-- LAPORAN -->
+    <div id="laporan" class="tab">
+      <h2>Laporan Pendapatan</h2>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Dari Tanggal</label>
+            <input type="date" id="laporanDari">
+          </div>
+          <div>
+            <label>Sampai Tanggal</label>
+            <input type="date" id="laporanSampai">
+          </div>
+        </div>
+        <button class="btn" onclick="tampilkanLaporan()">📊 Tampilkan Laporan</button>
+      </div>
+      <div id="hasilLaporan"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ====== DATA STORAGE ======
+let data = JSON.parse(localStorage.getItem('cuciKendaraan')) || {
+  karyawan: [],
+  transaksi: [],
+  absensi: []
+};
+
+function simpan() {
+  localStorage.setItem('cuciKendaraan', JSON.stringify(data));
+}
+
+function formatRp(n) {
+  return 'Rp ' + (n || 0).toLocaleString('id-ID');
+}
+
+function tglFormat(t) {
+  if (!t) return '-';
+  const d = new Date(t);
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ====== TAB NAVIGATION ======
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+// ====== KARYAWAN ======
+function tambahKaryawan() {
+  const nama = document.getElementById('karyawanNama').value.trim();
+  const jabatan = document.getElementById('karyawanJabatan').value.trim();
+  if (!nama) { alert('Nama karyawan wajib diisi!'); return; }
+  data.karyawan.push({ id: Date.now(), nama, jabatan });
+  simpan();
+  document.getElementById('karyawanNama').value = '';
+  document.getElementById('karyawanJabatan').value = '';
+  renderAll();
+}
+
+function hapusKaryawan(id) {
+  if (!confirm('Hapus karyawan ini?')) return;
+  data.karyawan = data.karyawan.filter(k => k.id !== id);
+  simpan();
+  renderAll();
+}
+
+function renderKaryawan() {
+  const el = document.getElementById('listKaryawan');
+  if (data.karyawan.length === 0) {
+    el.innerHTML = '<div class="empty">Belum ada karyawan. Silakan tambahkan terlebih dahulu.</div>';
+    return;
   }
+  let html = '<table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>Total Unit Dicuci</th><th>Aksi</th></tr>';
+  data.karyawan.forEach((k, i) => {
+    const totalUnit = data.transaksi.filter(t => t.karyawanId === k.id).length;
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><b>${k.nama}</b></td>
+      <td>${k.jabatan || '-'}</td>
+      <td>${totalUnit} unit</td>
+      <td><button class="delete-btn" onclick="hapusKaryawan(${k.id})">Hapus</button></td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
 
-  // ===== LAPORAN =====
-  function renderLaporan() {
-    const tgl = document.getElementById('tglLaporan').value;
-    const transaksiHari = data.transaksi.filter(t => t.tgl === tgl);
-    const totalUnit = transaksiHari.length;
-    const totalPendapatan = transaksiHari.reduce((s,t) => s + t.harga, 0);
-    const totalGaji = Math.round(totalPendapatan * 0.4);
-    const sisa = totalPendapatan - totalGaji;
+function isiDropdownKaryawan() {
+  const selectList = ['trxKaryawan', 'absenKaryawan'];
+  selectList.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- Pilih Karyawan --</option>';
+    data.karyawan.forEach(k => {
+      sel.innerHTML += `<option value="${k.id}">${k.nama}</option>`;
+    });
+  });
+}
 
-    document.getElementById('totalUnit').textContent = totalUnit;
-    document.getElementById('totalPendapatan').textContent = rupiah(totalPendapatan);
-    document.getElementById('totalGaji').textContent = rupiah(totalGaji);
-    document.getElementById('sisaUsaha').textContent = rupiah(sisa);
-
-    const hadir = data.absensi[tgl] || [];
-    const tbody = document.getElementById('tabelGaji');
-    if (!data.karyawan.length) {
-      tbody.innerHTML = '<tr><td colspan="3" class="empty">Belum ada karyawan</td></tr>';
-      return;
-    }
-    const gajiPerOrang = hadir.length > 0 ? Math.round(totalGaji / hadir.length) : 0;
-    tbody.innerHTML = data.karyawan.map(k => {
-      const bekerja = hadir.includes(k.id);
-      return `
-        <tr class="${bekerja ? 'highlight' : ''}">
-          <td>${k.nama}</td>
-          <td>${bekerja ? '<span class="badge">✓ HADIR</span>' : 'Tidak hadir'}</td>
-          <td>${bekerja ? rupiah(gajiPerOrang) : '-'}</td>
-        </tr>`;
-    }).join('') + `
-      <tr style="font-weight:bold;background:rgba(251,133,0,0.2)">
-        <td colspan="2">TOTAL GAJI DIBAGIKAN</td>
-        <td>${rupiah(hadir.length > 0 ? gajiPerOrang * hadir.length : 0)}</td>
-      </tr>`;
+// ====== TRANSAKSI ======
+function tambahTransaksi() {
+  const tanggal = document.getElementById('trxTanggal').value;
+  const tipe = document.getElementById('trxTipe').value;
+  const harga = parseInt(document.getElementById('trxHarga').value) || 0;
+  const karyawanId = parseInt(document.getElementById('trxKaryawan').value);
+  if (!tanggal || !harga || !karyawanId) {
+    alert('Lengkapi semua field!'); return;
   }
+  data.transaksi.push({
+    id: Date.now(), tanggal, tipe, harga, karyawanId
+  });
+  simpan();
+  document.getElementById('trxHarga').value = '';
+  renderAll();
+  alert('✅ Transaksi berhasil ditambahkan!');
+}
 
-  // ===== INIT =====
-  document.getElementById('tglTransaksi').value = today();
-  document.getElementById('tglAbsen').value = today();
-  document.getElementById('tglLaporan').value = today();
-  renderTransaksi();
+function hapusTransaksi(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  data.transaksi = data.transaksi.filter(t => t.id !== id);
+  simpan();
+  renderAll();
+}
+
+function renderTransaksi() {
+  const filter = document.getElementById('filterTrx').value;
+  const el = document.getElementById('listTransaksi');
+  let list = [...data.transaksi].sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+  if (filter) list = list.filter(t => t.tanggal === filter);
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty">Belum ada transaksi.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Tanggal</th><th>Tipe</th><th>Harga</th><th>Karyawan</th><th>Komisi 40%</th><th>Aksi</th></tr>';
+  list.forEach(t => {
+    const k = data.karyawan.find(x => x.id === t.karyawanId);
+    html += `<tr>
+      <td>${tglFormat(t.tanggal)}</td>
+      <td>${t.tipe}</td>
+      <td>${formatRp(t.harga)}</td>
+      <td><b>${k ? k.nama : '-'}</b></td>
+      <td>${formatRp(t.harga * 0.4)}</td>
+      <td><button class="delete-btn" onclick="hapusTransaksi(${t.id})">Hapus</button></td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+// ====== ABSENSI ======
+function tambahAbsensi() {
+  const tanggal = document.getElementById('absenTanggal').value;
+  const karyawanId = parseInt(document.getElementById('absenKaryawan').value);
+  const status = document.getElementById('absenStatus').value;
+  if (!tanggal || !karyawanId) { alert('Lengkapi data absensi!'); return; }
+  // Cek duplikat
+  const dup = data.absensi.find(a => a.tanggal === tanggal && a.karyawanId === karyawanId);
+  if (dup) {
+    if (!confirm('Absensi sudah ada untuk karyawan ini di tanggal tersebut. Timpa?')) return;
+    data.absensi = data.absensi.filter(a => !(a.tanggal === tanggal && a.karyawanId === karyawanId));
+  }
+  data.absensi.push({ id: Date.now(), tanggal, karyawanId, status });
+  simpan();
+  renderAll();
+  alert('✅ Absensi tersimpan!');
+}
+
+function hapusAbsensi(id) {
+  if (!confirm('Hapus absensi ini?')) return;
+  data.absensi = data.absensi.filter(a => a.id !== id);
+  simpan();
+  renderAll();
+}
+
+function renderAbsensi() {
+  const filter = document.getElementById('filterAbsen').value;
+  const el = document.getElementById('listAbsensi');
+  let list = [...data.absensi].sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+  if (filter) list = list.filter(a => a.tanggal === filter);
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty">Belum ada data absensi.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Tanggal</th><th>Karyawan</th><th>Status</th><th>Aksi</th></tr>';
+  list.forEach(a => {
+    const k = data.karyawan.find(x => x.id === a.karyawanId);
+    const badge = a.status === 'Hadir' ? 'badge-hadir' : 'badge-alpha';
+    html += `<tr>
+      <td>${tglFormat(a.tanggal)}</td>
+      <td><b>${k ? k.nama : '-'}</b></td>
+      <td><span class="badge ${badge}">${a.status}</span></td>
+      <td><button class="delete-btn" onclick="hapusAbsensi(${a.id})">Hapus</button></td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+// ====== DASHBOARD ======
+function renderDashboard() {
+  const today = todayStr();
+  const trxHariIni = data.transaksi.filter(t => t.tanggal === today);
+  const pendapatan = trxHariIni.reduce((s,t) => s + t.harga, 0);
+  const unit = trxHariIni.length;
+  const absenHariIni = data.absensi.filter(a => a.tanggal === today && a.status === 'Hadir').length;
+
+  document.getElementById('statsHariIni').innerHTML = `
+    <div class="stat-box"><h3>Pendapatan Hari Ini</h3><div class="value">${formatRp(pendapatan)}</div></div>
+    <div class="stat-box green"><h3>Unit Dicuci Hari Ini</h3><div class="value">${unit}</div></div>
+    <div class="stat-box orange"><h3>Karyawan Hadir</h3><div class="value">${absenHariIni}</div></div>
+    <div class="stat-box purple"><h3>Total Karyawan</h3><div class="value">${data.karyawan.length}</div></div>
+  `;
+
+  const last = [...data.transaksi].sort((a,b) => b.id - a.id).slice(0, 5);
+  const el = document.getElementById('transaksiTerakhir');
+  if (last.length === 0) {
+    el.innerHTML = '<div class="empty">Belum ada transaksi.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Tanggal</th><th>Tipe</th><th>Harga</th><th>Karyawan</th></tr>';
+  last.forEach(t => {
+    const k = data.karyawan.find(x => x.id === t.karyawanId);
+    html += `<tr><td>${tglFormat(t.tanggal)}</td><td>${t.tipe}</td><td>${formatRp(t.harga)}</td><td>${k ? k.nama : '-'}</td></tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+// ====== GAJI ======
+function hitungGaji() {
+  const dari = document.getElementById('gajiDari').value;
+  const sampai = document.getElementById('gajiSampai').value;
+  if (!dari || !sampai) { alert('Pilih rentang tanggal!'); return; }
+  const list = data.transaksi.filter(t => t.tanggal >= dari && t.tanggal <= sampai);
+  const el = document.getElementById('hasilGaji');
+  if (list.length === 0) {
+    el.innerHTML = '<div class="card empty">Tidak ada transaksi pada rentang tanggal tersebut.</div>';
+    return;
+  }
+  // Kelompokkan per karyawan
+  const grouped = {};
+  list.forEach(t => {
+    if (!grouped[t.karyawanId]) grouped[t.karyawanId] = { unit: 0, omzet: 0, gaji: 0 };
+    grouped[t.karyawanId].unit++;
+    grouped[t.karyawanId].omzet += t.harga;
+    grouped[t.karyawanId].gaji += t.harga * 0.4;
+  });
+  let totalGaji = 0, totalUnit = 0, totalOmzet = 0;
+  let html = '<div class="card"><h3 style="margin-bottom:10px;">Rincian Gaji Per Karyawan</h3>';
+  html += '<table><tr><th>Karyawan</th><th>Jumlah Unit</th><th>Total Omzet</th><th>Gaji (40%)</th></tr>';
+  Object.keys(grouped).forEach(kid => {
+    const k = data.karyawan.find(x => x.id === parseInt(kid));
+    const g = grouped[kid];
+    totalGaji += g.gaji; totalUnit += g.unit; totalOmzet += g.omzet;
+    html += `<tr>
+      <td><b>${k ? k.nama : '-'}</b></td>
+      <td>${g.unit} unit</td>
+      <td>${formatRp(g.omzet)}</td>
+      <td><b style="color:#38a169;">${formatRp(g.gaji)}</b></td>
+    </tr>`;
+  });
+  html += `<tr style="background:#ebf8ff;font-weight:bold;">
+    <td>TOTAL</td><td>${totalUnit} unit</td><td>${formatRp(totalOmzet)}</td><td style="color:#38a169;">${formatRp(totalGaji)}</td>
+  </tr>`;
+  html += '</table></div>';
+  el.innerHTML = html;
+}
+
+// ====== LAPORAN ======
+function tampilkanLaporan() {
+  const dari = document.getElementById('laporanDari').value;
+  const sampai = document.getElementById('laporanSampai').value;
+  if (!dari || !sampai) { alert('Pilih rentang tanggal!'); return; }
+  const list = data.transaksi.filter(t => t.tanggal >= dari && t.tanggal <= sampai);
+  const el = document.getElementById('hasilLaporan');
+  if (list.length === 0) {
+    el.innerHTML = '<div class="card empty">Tidak ada transaksi.</div>';
+    return;
+  }
+  // Per hari
+  const perHari = {};
+  list.forEach(t => {
+    if (!perHari[t.tanggal]) perHari[t.tanggal] = { unit: 0, pendapatan: 0 };
+    perHari[t.tanggal].unit++;
+    perHari[t.tanggal].pendapatan += t.harga;
+  });
+  const totalPendapatan = list.reduce((s,t) => s + t.harga, 0);
+  const totalUnit = list.length;
+  let html = `
+    <div class="stats">
+      <div class="stat-box"><h3>Total Pendapatan</h3><div class="value">${formatRp(totalPendapatan)}</div></div>
+      <div class="stat-box green"><h3>Total Unit</h3><div class="value">${totalUnit}</div></div>
+      <div class="stat-box orange"><h3>Rata-rata/Hari</h3><div class="value">${formatRp(Math.round(totalPendapatan/Object.keys(perHari).length))}</div></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:10px;">Rincian Per Hari</h3>
+    <table><tr><th>Tanggal</th><th>Jumlah Unit</th><th>Pendapatan</th></tr>`;
+  Object.keys(perHari).sort().forEach(tgl => {
+    html += `<tr><td>${tglFormat(tgl)}</td><td>${perHari[tgl].unit}</td><td>${formatRp(perHari[tgl].pendapatan)}</td></tr>`;
+  });
+  html += '</table></div>';
+  el.innerHTML = html;
+}
+
+// ====== RENDER ALL ======
+function renderAll() {
+  isiDropdownKaryawan();
   renderKaryawan();
+  renderTransaksi();
+  renderAbsensi();
+  renderDashboard();
+}
+
+// ====== INIT ======
+document.getElementById('trxTanggal').value = todayStr();
+document.getElementById('absenTanggal').value = todayStr();
+document.getElementById('gajiDari').value = todayStr().slice(0,8) + '01';
+document.getElementById('gajiSampai').value = todayStr();
+document.getElementById('laporanDari').value = todayStr().slice(0,8) + '01';
+document.getElementById('laporanSampai').value = todayStr();
+renderAll();
 </script>
 </body>
 </html>
-
-    
-  
